@@ -1,0 +1,108 @@
+{
+  "generated": "2026-12-04T10:47:41",
+  "pipeline_seconds": 9.2,
+  "inputs": {
+    "disease_rows": 74880,
+    "location_rows": 879,
+    "climate_city_day_rows": 87660,
+    "climate_raw_barangay_rows": 6421095
+  },
+  "outputs": {
+    "weekly_rows": 81120,
+    "lag_rows": 12636,
+    "cities": 12
+  },
+  "settings": {
+    "z_elevated": 2.0,
+    "z_critical": 3.0,
+    "min_alert_cases": 5,
+    "max_lag_weeks": 12
+  },
+  "checks": [
+    {
+      "name": "every week starts on a Monday",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "every city, disease and year has exactly 52 weeks",
+      "passed": true,
+      "detail": "1440 city-disease-years"
+    },
+    {
+      "name": "every city in the disease table is in location.csv",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "every city in the climate table is in location.csv",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "every city has the same number of weeks",
+      "passed": true,
+      "detail": "1044 weeks each"
+    },
+    {
+      "name": "the join kept every disease row",
+      "passed": true,
+      "detail": "74,880 rows"
+    },
+    {
+      "name": "the only weeks without weather are the last week of 2022",
+      "passed": true,
+      "detail": "108 rows"
+    },
+    {
+      "name": "every disease-week has all 12 cities",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "every weather series has consecutive weeks",
+      "passed": true,
+      "detail": "13 series"
+    },
+    {
+      "name": "database row count matches the table in memory",
+      "passed": true,
+      "detail": "81,120 rows"
+    },
+    {
+      "name": "'ALL' rows equal the sum of the 12 cities, for every disease",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "database case totals equal the original CSV, for every disease",
+      "passed": true,
+      "detail": "307,468 cases in both"
+    },
+    {
+      "name": "vectorized alert levels equal classify_outbreak() on every row",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "cleaning_actions": [
+    "Removed 0 rows with a missing/negative case count or an unreadable date",
+    "Renamed the source's misspelled 'CHIKUNGUYA VIRAL DISEASE' to 'Chikungunya'",
+    "Removed 0 duplicate (city, disease, week) rows",
+    "Found 2 Mondays missing from the file (2012-12-31, 2018-01-01). Left as gaps, not filled",
+    "Blanked the weather of 24 partial weeks (the first and last week of the record, per city)"
+  ],
+  "limitations": [
+    "Case counts are raw. The files contain no population numbers, so a bigger city naturally reports more cases. Compare a city with its own history, not with another city.",
+    "A zero can mean no cases or no report. The file cannot tell the two apart.",
+    "Two Mondays, 31 Dec 2012 and 1 Jan 2018, are missing from every series, so each year has exactly 52 weeks. We leave them out instead of inventing numbers, and we do not know whether their cases were added to the following week.",
+    "Rotaviral enteritis is only tracked from 2015 and chikungunya from 2016. Earlier weeks are missing, not zero.",
+    "City weather is the plain average of all of the city's barangays. It is not weighted by population.",
+    "Weeks are dated on Mondays. We treat each date as the first day of a Monday-to-Sunday week. The documentation does not say whether the date marks the start or the end of the reporting week, so the best delay could shift by about one week if it marks the end.",
+    "A rank correlation shows that two things move together, not that one causes the other. Rain and many diseases both follow the seasons.",
+    "The documentation does not list the units of wind, solar and UV radiation, so none are shown.",
+    "The last week of 2022 has only 6 days of weather, so its weather values are left blank.",
+    "These are reported cases that may be suspected, probable or confirmed. Real infections are likely higher.",
+    "In 2020, 7 of the 9 diseases fall below half of their usual yearly total (the median of the other years), and 6 of those are still below half in 2021. The file does not say why. The COVID-19 pandemic is one possible reason, but this data cannot confirm it. These do not drop: Cholera, Rabies."
+  ]
+}

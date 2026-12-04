@@ -1,0 +1,105 @@
+/* [THEME 1] COLOURS FOR EACH DISEASE
+   --accent    main colour: the cases line, active tab, small labels
+   --accent-2  second colour: the weather line
+   --tint      the dark colour of the panels (red, green, blue) */
+body[data-disease="dengue"]        { --accent: #7fd6b8; --accent-2: #f2b05a; --tint: 7, 24, 22; }
+body[data-disease="leptospirosis"] { --accent: #e3bb6c; --accent-2: #86b4cf; --tint: 27, 22, 12; }
+body[data-disease="typhoid"]       { --accent: #cdc566; --accent-2: #8fc7a6; --tint: 22, 25, 12; }
+body[data-disease="cholera"]       { --accent: #5cc6cf; --accent-2: #bcd7e8; --tint: 6, 22, 28; }
+body[data-disease="diarrhea"]      { --accent: #e5805a; --accent-2: #9db6c1; --tint: 28, 16, 12; }
+body[data-disease="hepatitis-a"]   { --accent: #f2b64e; --accent-2: #6fa8da; --tint: 8, 18, 30; }
+body[data-disease="rotavirus"]     { --accent: #f28f8f; --accent-2: #cda5e6; --tint: 30, 10, 28; }
+body[data-disease="chikungunya"]   { --accent: #ff8d42; --accent-2: #ffd592; --tint: 30, 12, 8; }
+body[data-disease="rabies"]        { --accent: #93b7f2; --accent-2: #dbe4f7; --tint: 8, 13, 28; }
+
+/* [THEME 2] ONE PHOTO PER DISEASE
+   Each photo shows where the disease spreads. --tint here must match the colour above,
+   because the dark veil on top of each photo uses it. */
+.plate[data-plate="dengue"]        { --tint: 7, 24, 22;  background-image: url("../img/plates/dengue.jpg"); }
+.plate[data-plate="leptospirosis"] { --tint: 27, 22, 12; background-image: url("../img/plates/leptospirosis.jpg"); }
+.plate[data-plate="typhoid"]       { --tint: 22, 25, 12; background-image: url("../img/plates/typhoid.jpg"); }
+.plate[data-plate="cholera"]       { --tint: 6, 22, 28;  background-image: url("../img/plates/cholera.jpg"); }
+.plate[data-plate="diarrhea"]      { --tint: 28, 16, 12; background-image: url("../img/plates/diarrhea.jpg"); }
+.plate[data-plate="hepatitis-a"]   { --tint: 8, 18, 30;  background-image: url("../img/plates/hepatitis-a.jpg"); }
+.plate[data-plate="rotavirus"]     { --tint: 30, 10, 28; background-image: url("../img/plates/rotavirus.jpg"); }
+.plate[data-plate="chikungunya"]   { --tint: 30, 12, 8;  background-image: url("../img/plates/chikungunya.jpg"); }
+.plate[data-plate="rabies"]        { --tint: 8, 13, 28;  background-image: url("../img/plates/rabies.jpg"); }
+
+/* [THEME 3] DRIFTING PARTICLES
+   main.js adds 32 empty <i> elements to #fx and gives each its own random size, position,
+   speed and delay through the variables --x --y --s --dur --delay --dx.
+   Which animation they play depends on <body data-fx="...">. */
+.fx i {
+  position: absolute;
+  display: block;
+  left: var(--x);
+  opacity: 0;
+  animation-delay: var(--delay);               /* a negative delay starts each one part-way through */
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+/* rain: thin streaks falling (dengue, leptospirosis) */
+body[data-fx="rain"] .fx i {
+  top: 0;
+  width: 1px;
+  height: calc(var(--s) * 110px);
+  background: linear-gradient(to bottom, transparent, var(--accent));
+  animation-name: fall;
+  animation-duration: calc(var(--dur) * 0.12);
+  animation-timing-function: linear;
+}
+@keyframes fall {
+  0%   { transform: translate3d(0, -15vh, 0); opacity: 0; }
+  12%  { opacity: 0.4; }
+  100% { transform: translate3d(-3vw, 112vh, 0); opacity: 0; }
+}
+
+/* motes: soft specks floating upwards (typhoid, hepatitis A, rotavirus, chikungunya) */
+body[data-fx="motes"] .fx i {
+  top: var(--y);
+  width: calc(var(--s) * 9px);
+  height: calc(var(--s) * 9px);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-2) 0%, transparent 70%);
+  animation-name: drift;
+  animation-duration: var(--dur);
+  animation-timing-function: ease-in-out;
+}
+@keyframes drift {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  25%  { opacity: 0.55; }
+  100% { transform: translate3d(var(--dx), -38vh, 0); opacity: 0; }
+}
+
+/* ripple: rings spreading on water (cholera, acute bloody diarrhea) */
+body[data-fx="ripple"] .fx i {
+  top: calc(55% + var(--y) * 0.4);
+  width: calc(var(--s) * 150px);
+  height: calc(var(--s) * 52px);
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  animation-name: ring;
+  animation-duration: var(--dur);
+  animation-timing-function: ease-out;
+}
+@keyframes ring {
+  0%   { transform: scale(0.1); opacity: 0.55; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+/* stars: twinkling points in the night sky (rabies) */
+body[data-fx="stars"] .fx i {
+  top: calc(var(--y) * 0.55);
+  width: calc(var(--s) * 2.6px);
+  height: calc(var(--s) * 2.6px);
+  border-radius: 50%;
+  background: var(--accent-2);
+  animation-name: twinkle;
+  animation-duration: calc(var(--dur) * 0.4);
+  animation-timing-function: ease-in-out;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.05; }
+  50%      { opacity: 0.85; }
+}

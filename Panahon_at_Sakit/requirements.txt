@@ -1,0 +1,4 @@
+# Python 3.10 or newer is recommended.
+flask>=3.0
+pandas>=2.2
+numpy>=1.26

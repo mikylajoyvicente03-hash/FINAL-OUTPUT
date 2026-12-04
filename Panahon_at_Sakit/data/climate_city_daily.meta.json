@@ -1,0 +1,7 @@
+{
+  "source": "climate_atmosphere.csv (Project CCHAIN)",
+  "raw_rows_read": 6421095,
+  "city_day_rows": 87660,
+  "method": "simple mean of all barangays in each city, per day",
+  "created": "2026-12-04T10:47:19"
+}

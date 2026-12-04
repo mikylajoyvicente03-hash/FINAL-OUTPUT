@@ -1,0 +1,13 @@
+city_code,full_name,province,region,barangays,area_km2,city_name
+PH104305000,Cagayan de Oro City,Misamis Oriental,Region X,80,506.6,Cagayan de Oro
+PH015518000,Dagupan City,Pangasinan,Region I,31,43.2,Dagupan
+PH112402000,Davao City,Davao del Sur,Region XI,183,2343.7,Davao
+PH063022000,Iloilo City,Iloilo,Region VI,180,72.6,Iloilo
+PH050506000,Legazpi City,Albay,Region V,70,157.7,Legazpi
+PH137401000,City of Mandaluyong,"NCR, Second District",National Capital Region,27,11.3,Mandaluyong
+PH072230000,Mandaue City,Cebu,Region VII,27,31.1,Mandaue
+PH137603000,City of Muntinlupa,"NCR, Fourth District",National Capital Region,9,39.2,Muntinlupa
+PH137503000,City of Navotas,"NCR, Third District",National Capital Region,14,10.5,Navotas
+PH034919000,Palayan City,Nueva Ecija,Region III,19,131.3,Palayan
+PH083747000,Tacloban City,Leyte,Region VIII,138,106.0,Tacloban
+PH097332000,Zamboanga City,Zamboanga del Sur,Region IX,101,1496.3,Zamboanga

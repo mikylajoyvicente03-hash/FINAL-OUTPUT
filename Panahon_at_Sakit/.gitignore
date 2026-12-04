@@ -1,0 +1,10 @@
+# the virtual environment and Python's cache (Lab 1)
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# the 570 MB original climate file (too big for Git; Step 0 explains how to get it)
+data/raw/
+# built by data_pipeline.py in a few seconds, so there is no need to store them
+instance/
+backup/

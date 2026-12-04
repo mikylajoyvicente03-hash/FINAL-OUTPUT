@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panahon at Sakit | Weather and disease in 12 Philippine cities</title>
+<meta name="description" content="Weekly disease cases and daily weather for 12 Philippine cities, 2008 to 2022, from Project CCHAIN.">
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+</head>
+<body data-disease="dengue" data-fx="rain">
+
+<!-- [HTML 1] BACKGROUND LAYERS
+     Four fixed layers sit behind everything: one photo per disease (only the active one is
+     visible), a dark tinted scrim so text stays readable, a few animated particles, and grain. -->
+<div class="plates" aria-hidden="true">
+  <div class="plate is-active" data-plate="dengue"></div>
+  <div class="plate" data-plate="leptospirosis"></div>
+  <div class="plate" data-plate="typhoid"></div>
+  <div class="plate" data-plate="cholera"></div>
+  <div class="plate" data-plate="diarrhea"></div>
+  <div class="plate" data-plate="hepatitis-a"></div>
+  <div class="plate" data-plate="rotavirus"></div>
+  <div class="plate" data-plate="chikungunya"></div>
+  <div class="plate" data-plate="rabies"></div>
+</div>
+<div class="scrim" aria-hidden="true"></div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- [HTML 2] MASTHEAD AND DISEASE TABS
+     The tab bar sticks to the top while you scroll. The tabs themselves are filled in by
+     JavaScript from /api/meta, so the list always matches the database. -->
+<header class="masthead">
+  <div class="wrap masthead__row">
+    <a class="wordmark" href="/">Panahon at Sakit <span>weather and illness</span></a>
+    <p class="masthead__note">Project CCHAIN &middot; 12 Philippine cities &middot; 2008&ndash;2022</p>
+  </div>
+</header>
+<nav class="tabs-bar" aria-label="Choose a disease">
+  <div class="wrap tabs" id="tabs" role="tablist"></div>
+</nav>
+
+<main class="wrap">
+
+<!-- [HTML 3] THE DISEASE: NAME, SHORT EXPLANATION AND THE FOUR KEY NUMBERS -->
+<section class="hero" aria-labelledby="disease-title">
+  <p class="hero__group" id="disease-group"></p>
+  <h1 id="disease-title">Loading</h1>
+  <p class="hero__blurb" id="disease-blurb"></p>
+  <p class="hero__link" id="strongest-link"></p>
+</section>
+
+<dl class="kpis">
+  <div class="kpi">
+    <dt>Total cases</dt>
+    <dd id="kpi-total">&ndash;</dd>
+    <p id="kpi-total-sub"></p>
+  </div>
+  <div class="kpi">
+    <dt>Busiest week</dt>
+    <dd id="kpi-peak">&ndash;</dd>
+    <p id="kpi-peak-sub"></p>
+  </div>
+  <div class="kpi">
+    <dt>Worst year</dt>
+    <dd id="kpi-year">&ndash;</dd>
+    <p id="kpi-year-sub"></p>
+  </div>
+  <div class="kpi">
+    <dt>Flagged weeks</dt>
+    <dd id="kpi-flagged">&ndash;</dd>
+    <p id="kpi-flagged-sub"></p>
+  </div>
+</dl>
+
+<!-- [HTML 4] THE CONTROLS
+     Every control changes what all five charts show. -->
+<form class="controls" id="controls" aria-label="Filters">
+  <label class="field">
+    <span>City</span>
+    <select id="city"></select>
+  </label>
+  <label class="field">
+    <span>From</span>
+    <select id="year-from"></select>
+  </label>
+  <label class="field">
+    <span>To</span>
+    <select id="year-to"></select>
+  </label>
+  <div class="field">
+    <span id="freq-label">Group by</span>
+    <div class="seg" role="group" aria-labelledby="freq-label" id="freq">
+      <button type="button" data-freq="weekly" aria-pressed="true">Week</button>
+      <button type="button" data-freq="monthly" aria-pressed="false">Month</button>
+      <button type="button" data-freq="yearly" aria-pressed="false">Year</button>
+    </div>
+  </div>
+  <label class="field">
+    <span>Weather</span>
+    <select id="climate"></select>
+  </label>
+  <button type="button" class="reset" id="reset">Reset</button>
+</form>
+<p class="error" id="error" role="alert" hidden></p>
+
+<!-- [HTML 5] THE FIVE CHART PANELS -->
+<div class="grid" id="grid">
+
+  <section class="panel panel--time" aria-labelledby="h-time">
+    <p class="kicker">01 &middot; Over time</p>
+    <h2 id="h-time">Cases and weather</h2>
+    <p class="sub">Cases use the left scale. The weather you picked uses the right scale.</p>
+    <div class="chart-box chart-box--tall"><canvas id="chart-time" role="img" aria-label="Cases and weather over time"></canvas></div>
+    <p class="insight" id="insight-time"></p>
+  </section>
+
+  <section class="panel panel--alerts" aria-labelledby="h-alerts">
+    <p class="kicker">02 &middot; Unusual weeks</p>
+    <h2 id="h-alerts">Worst weeks</h2>
+    <p class="sub" id="sub-alerts"></p>
+    <div class="table-wrap">
+      <table id="alerts-table">
+        <thead>
+          <tr><th>Week of</th><th>City</th><th class="num">Cases</th><th class="num">z</th><th>Level</th></tr>
+        </thead>
+        <tbody id="alerts-body"></tbody>
+      </table>
+    </div>
+    <p class="insight" id="insight-alerts"></p>
+  </section>
+
+  <section class="panel panel--season" aria-labelledby="h-season">
+    <p class="kicker">03 &middot; Season</p>
+    <h2 id="h-season">Which months run high</h2>
+    <p class="sub" id="sub-season"></p>
+    <div class="chart-box"><canvas id="chart-season" role="img" aria-label="Average weekly cases by month"></canvas></div>
+    <p class="insight" id="insight-season"></p>
+  </section>
+
+  <section class="panel panel--lag" aria-labelledby="h-lag">
+    <p class="kicker">04 &middot; Delay</p>
+    <h2 id="h-lag">Does the weather come first?</h2>
+    <p class="sub">How closely cases match the weather from 0 to 12 weeks earlier. A taller bar is a closer match.</p>
+    <div class="chart-box"><canvas id="chart-lag" role="img" aria-label="Rank correlation between cases and earlier weather"></canvas></div>
+    <p class="insight" id="insight-lag"></p>
+  </section>
+
+  <section class="panel panel--cities" aria-labelledby="h-cities">
+    <p class="kicker">05 &middot; Cities</p>
+    <h2 id="h-cities">Cities side by side</h2>
+    <p class="sub">Total cases in the years you picked. Click a bar to open that city.</p>
+    <div class="chart-box"><canvas id="chart-cities" role="img" aria-label="Total cases by city"></canvas></div>
+    <p class="insight" id="insight-cities"></p>
+  </section>
+
+</div>
+</main>
+
+<!-- [HTML 6] FOOTER: LIMITS OF THE DATA, CREDITS AND THE GROUP -->
+<footer class="foot">
+  <div class="wrap">
+    <details class="notes">
+      <summary>About this data and its limits</summary>
+      <div class="notes__body">
+        <h3>Read these before quoting a number</h3>
+        <ul id="limitations"></ul>
+        <h3>What the cleaning step changed</h3>
+        <ul id="cleaning"></ul>
+        <p id="checks-line" class="notes__small"></p>
+      </div>
+    </details>
+    <p class="credit">
+      Data: Project CCHAIN by Thinking Machines Data Science, licensed CC BY 4.0. Disease counts come from the
+      DOH disease surveillance system (PIDSR) as compiled by EpiMetrics. Temperature and humidity come from ERA5,
+      rainfall from CHIRPS.
+    </p>
+    <p class="credit credit--group" id="group-line"></p>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
